@@ -1,0 +1,41 @@
+{
+	"nodes":[
+		{"id": "title", "type": "text", "x": 0, "y": -760, "width": 1200, "height": 90, "text": "# YouTube opinions → trade ideas"},
+		{"id": "desc", "type": "text", "x": 0, "y": -650, "width": 2160, "height": 170, "text": "A pipeline rather than a swarm of agents. Two steps use an LLM (**orange**): the [[Opinion extractor]] turns videos into structured opinions, and a single [[Portfolio manager]] decides what to propose. Everything uncoloured is ordinary code or an outside service, and nothing is traded or adjusted without your tap (**purple**). The [[Trade engine]] prices every proposal and rejects anything over the hard risk limits, starting at $100–200 max loss per trade. The data on every arrow is defined in [[Contracts index]]. See [[Plan overview]] for the full picture."},
+		{"id": "watcher", "type": "text", "x": 0, "y": 0, "width": 240, "height": 200, "text": "**[[Watcher]]**\n\nFinds new videos and finished streams on the channel list and records them for transcription"},
+		{"id": "transcriber", "type": "text", "x": 320, "y": 0, "width": 240, "height": 200, "text": "**[[Transcriber]]**\n\nOn the MacBook: downloads the audio, speech to text, split by speaker, labels who's who"},
+		{"id": "extractor", "type": "text", "x": 640, "y": 0, "width": 240, "height": 200, "color": "2", "text": "**[[Opinion extractor]]** (LLM)\n\nReads only the tracked YouTuber's lines and writes opinion records"},
+		{"id": "store", "type": "text", "x": 960, "y": 0, "width": 240, "height": 200, "text": "**[[Opinion store]]**\n\nOne immutable record per opinion, in a fixed schema. Also grades, the proposal log, orders and positions"},
+		{"id": "pm", "type": "text", "x": 1600, "y": 0, "width": 240, "height": 380, "color": "2", "text": "**[[Portfolio manager]]** (LLM)\n\nSees new opinions, open positions, flags and market conditions together.\n\nProposes open, close, adjust or skip, each with a reason."},
+		{"id": "approval", "type": "text", "x": 1920, "y": 0, "width": 240, "height": 200, "color": "6", "text": "**[[Approval app]]** (you)\n\nEach proposal with its reason. Tap confirm or skip. Kill switch"},
+		{"id": "watcher_note", "type": "text", "x": 0, "y": 230, "width": 240, "height": 110, "text": "Backtest mode replays old videos; live mode checks a few times a day."},
+		{"id": "transcriber_note", "type": "text", "x": 320, "y": 230, "width": 240, "height": 110, "text": "Runs locally on the MacBook. A voice sample picks each YouTuber out of group shows."},
+		{"id": "extractor_note", "type": "text", "x": 640, "y": 230, "width": 240, "height": 130, "text": "Also captures nuance (vol view, path, catalysts) and flags when an opinion reverses an earlier one."},
+		{"id": "scorer", "type": "text", "x": 700, "y": 420, "width": 240, "height": 200, "text": "**[[Scorer]]**\n\nGrades past opinions against what prices did; ranks YouTubers by track record"},
+		{"id": "context", "type": "text", "x": 1300, "y": 560, "width": 240, "height": 220, "text": "**[[Context builder]]**\n\nPositions and flags, VIX, option prices, events, time of day, headlines"},
+		{"id": "engine", "type": "text", "x": 1600, "y": 560, "width": 240, "height": 220, "text": "**[[Trade engine]]**\n\nThe manager's tool: prices any proposal and rejects anything over the risk limits"},
+		{"id": "ibkr", "type": "text", "x": 1920, "y": 1180, "width": 240, "height": 200, "text": "**[[Interactive Brokers]]**\n\nPrices, option chains, account and order routing"},
+		{"id": "youtube", "type": "text", "x": 160, "y": -220, "width": 240, "height": 120, "text": "**YouTube**\n\nChannels, videos, audio"},
+		{"id": "prices", "type": "text", "x": 700, "y": 720, "width": 240, "height": 140, "text": "**Price history**\n\nDaily bars per asset (source to be chosen)"}
+	],
+	"edges":[
+		{"id": "e1", "fromNode": "watcher", "fromSide": "right", "toNode": "transcriber", "toSide": "left", "label": "video records"},
+		{"id": "e2", "fromNode": "transcriber", "fromSide": "right", "toNode": "extractor", "toSide": "left", "label": "transcript files"},
+		{"id": "e3", "fromNode": "extractor", "fromSide": "right", "toNode": "store", "toSide": "left", "label": "opinions"},
+		{"id": "e4", "fromNode": "store", "fromSide": "right", "toNode": "pm", "toSide": "left", "label": "new opinions, reversals"},
+		{"id": "e5", "fromNode": "store", "fromSide": "bottom", "toNode": "scorer", "toSide": "top", "fromEnd": "arrow", "label": "opinions / grades, track record"},
+		{"id": "e6", "fromNode": "pm", "fromSide": "right", "toNode": "approval", "toSide": "left", "label": "proposals"},
+		{"id": "e7", "fromNode": "pm", "fromSide": "bottom", "toNode": "engine", "toSide": "top", "fromEnd": "arrow", "label": "price & risk check"},
+		{"id": "e8", "fromNode": "context", "fromSide": "top", "toNode": "pm", "toSide": "left", "label": "context"},
+		{"id": "e9", "fromNode": "ibkr", "fromSide": "left", "toNode": "engine", "toSide": "bottom", "label": "prices, option chains"},
+		{"id": "e10", "fromNode": "ibkr", "fromSide": "left", "toNode": "context", "toSide": "bottom", "label": "positions, prices"},
+		{"id": "e11", "fromNode": "approval", "fromSide": "bottom", "toNode": "ibkr", "toSide": "top", "label": "confirmed orders"},
+		{"id": "e12", "fromNode": "youtube", "fromSide": "bottom", "toNode": "watcher", "toSide": "top", "label": "new videos"},
+		{"id": "e13", "fromNode": "youtube", "fromSide": "bottom", "toNode": "transcriber", "toSide": "top", "label": "audio (downloaded by the MacBook)"},
+		{"id": "e14", "fromNode": "prices", "fromSide": "top", "toNode": "scorer", "toSide": "bottom", "label": "daily price bars"},
+		{"id": "e15", "fromNode": "store", "fromSide": "bottom", "toNode": "context", "toSide": "left", "label": "position links, reversals"},
+		{"id": "e16", "fromNode": "approval", "fromSide": "bottom", "toNode": "engine", "toSide": "right", "label": "re-price on confirm"},
+		{"id": "e17", "fromNode": "approval", "fromSide": "top", "toNode": "store", "toSide": "top", "label": "decisions, kill switch"},
+		{"id": "e18", "fromNode": "ibkr", "fromSide": "left", "toNode": "store", "toSide": "bottom", "label": "fills, order status"}
+	]
+}
