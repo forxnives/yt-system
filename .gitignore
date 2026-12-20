@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- yt-system ---
+# Obsidian: changes every time the vault is opened (Architecture overview)
+**/.obsidian/workspace.json
+# feasibility scripts: half-written files from an interrupted run
+feasibility/results/*.tmp
