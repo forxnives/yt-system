@@ -1,0 +1,115 @@
+# Step 3 feasibility config. Edit on the MacBook, commit, push; pull on the mini.
+# No secrets in here: keys live in ~/.config/yts/secrets.env (README A5).
+# Lines marked FILL IN need you.
+
+[paths]
+work_dir = "~/yts-feas"          # audio, caches, logs. Outside the repo, never committed.
+
+[download]
+# Leave empty. Only if YouTube starts asking "confirm you're not a bot": set to "safari" or "chrome"
+# so yt-dlp uses that browser's YouTube cookies (README, troubleshooting).
+cookies_from_browser = ""
+
+# ---------------------------------------------------------------- channels and YouTubers
+
+[[channels]]
+key = "tastylive"
+handle = "@tastylive"            # FILL IN / CHECK: open the channel on YouTube; the @handle is in the address bar
+youtuber_ids = ["chris_vecchio"]
+check_filter = true              # this channel needs a filter, so captions are checked against it
+
+[[channels]]
+key = "trader_nick"
+handle = "@TraderNick"
+youtuber_ids = ["trader_nick"]
+check_filter = false
+
+# Add another tastylive channel here if Chris's shows also go out on one (copy the tastylive block,
+# give it a new key, e.g. "tastylive_2").
+
+[[youtubers]]
+youtuber_id = "chris_vecchio"
+display_name = "Chris Vecchio"
+name_regex = '\bve(c|cc|k|kk)h?i?o\b'    # how his name may appear in titles, descriptions and auto-captions
+# FILL IN: 2 clips of 30-60 s where ONLY he speaks (no music, no co-host), from two different videos,
+# and NOT from the bench videos below. Times as h:mm:ss or mm:ss.
+voice_samples = [
+  { video_id = "", start = "", end = "" },
+  { video_id = "", start = "", end = "" },
+]
+
+[[youtubers]]
+youtuber_id = "trader_nick"
+display_name = "Trader Nick"
+name_regex = '\btrader\s*nick\b'
+voice_samples = [
+  { video_id = "", start = "", end = "" },
+  { video_id = "", start = "", end = "" },
+]
+
+# ---------------------------------------------------------------- inventory (content volume)
+
+[inventory]
+years = 2
+caption_name_check_videos = 40   # tastylive videos whose auto-captions are searched for his name
+caption_availability_videos = 60 # extra random videos, to measure how often captions exist
+caption_sleep_sec = 4
+
+# ---------------------------------------------------------------- bench (transcription + speakers)
+
+[bench]
+asr_model = "mlx-community/whisper-large-v3-turbo"
+parakeet_model = "mlx-community/parakeet-tdt-0.6b-v3"   # second candidate, timed on the MacBook only
+diarization_model = "pyannote/speaker-diarization-community-1"
+match_threshold = 0.45            # starting guess; the summary reports a sweep from 0.20 to 0.80
+max_turn_embeddings = 1500
+min_turn_sec = 1.5
+spotcheck_per_video = 30
+
+# FILL IN: 3 videos, about 4-6 hours in total. See README step B for what makes a good pick.
+[[bench.videos]]
+video_id = ""
+label = "tastylive, crosstalk-heavy show with Chris"
+
+[[bench.videos]]
+video_id = ""
+label = "Trader Nick live stream"
+
+[[bench.videos]]
+video_id = ""
+label = "third: another tastylive show with Chris, or a Trader Nick stream with a guest"
+
+# ---------------------------------------------------------------- download soak (MacBook)
+
+[soak]
+max_videos = 40
+max_wall_hours = 8
+sleep_min_sec = 5
+sleep_max_sec = 20
+min_duration_sec = 600
+
+# ---------------------------------------------------------------- Interactive Brokers (mini)
+
+[ib]
+host = "127.0.0.1"
+port = 4001                       # IB Gateway live = 4001, paper = 4002 (README A7 says which to use)
+client_id = 71
+watch_client_id = 72
+watch_ping_sec = 300
+pacing_sec = 3
+quote_wait_sec = 8
+market_data_probe = ["SPY", "GLD"]
+
+# Edit freely: the assets opinions are likely to name. what = TRADES for stocks/ETFs, MIDPOINT for spot metals.
+assets = [
+  { asset_id = "SPY",    sec_type = "STK",    symbol = "SPY",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "QQQ",    sec_type = "STK",    symbol = "QQQ",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "NASDAQ" },
+  { asset_id = "IWM",    sec_type = "STK",    symbol = "IWM",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "TLT",    sec_type = "STK",    symbol = "TLT",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "NASDAQ" },
+  { asset_id = "GLD",    sec_type = "STK",    symbol = "GLD",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "SLV",    sec_type = "STK",    symbol = "SLV",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "UUP",    sec_type = "STK",    symbol = "UUP",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "USO",    sec_type = "STK",    symbol = "USO",    exchange = "SMART", currency = "USD", what = "TRADES", primary_exchange = "ARCA" },
+  { asset_id = "XAUUSD", sec_type = "CMDTY",  symbol = "XAUUSD", exchange = "SMART", currency = "USD", what = "MIDPOINT" },
+  { asset_id = "XAGUSD", sec_type = "CMDTY",  symbol = "XAGUSD", exchange = "SMART", currency = "USD", what = "MIDPOINT" },
+]
